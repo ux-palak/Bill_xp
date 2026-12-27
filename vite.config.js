@@ -12,8 +12,8 @@ export default defineConfig({
         name: 'Sattika Billing',
         short_name: 'Sattika',
         description: 'Boutique Billing & Measurement PWA for Sattika',
-        theme_color: '#2874C8',
-        background_color: '#F5F6F7',
+        theme_color: '#111111',
+        background_color: '#F3F4F6',
         display: 'standalone',
         orientation: 'any',
         icons: [
