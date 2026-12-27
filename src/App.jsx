@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import {
-  LayoutDashboard,
+  Home,
   FileText,
   CreditCard,
   CheckSquare,
@@ -9,25 +9,25 @@ import {
   Receipt,
   Settings,
   Plus,
-  ChevronDown,
   Search,
   Globe,
   MessageCircle,
   QrCode,
   X,
   ArrowLeft,
-  Check,
-  Ruler,
+  ChevronRight,
+  ChevronDown,
   LogOut,
-  MoreHorizontal,
-  Shield
+  Check,
+  Calendar,
+  SlidersHorizontal
 } from 'lucide-react';
 
 const TRANSLATIONS = {
   en: {
     brand: 'Sattika',
-    tagline: 'Handloom & Bespoke Studio',
-    dashboard: 'Home',
+    tagline: 'Handloom & bespoke studio',
+    home: 'Home',
     invoices: 'Invoices',
     credits: 'Credits',
     tasks: 'Tasks',
@@ -35,66 +35,52 @@ const TRANSLATIONS = {
     products: 'Products',
     expenses: 'Expenses',
     settings: 'Settings',
-    more: 'More',
-    createInvoice: 'Create invoice',
+    createInvoice: 'New bill',
     addCustomer: 'Add customer',
     addExpense: 'Add expense',
     addProduct: 'Add product',
-    totalSales: 'Total sales',
-    cashCollected: 'Cash & UPI collected',
-    pendingCredit: 'Pending credit',
-    activeTasks: 'Active handwork orders',
-    recentInvoices: 'Recent invoices',
+    totalSales: 'Sales',
+    collected: 'Collected',
+    pending: 'Pending',
+    activeOrders: 'Active orders',
     admin: 'Admin',
     employee: 'Employee',
-    searchPlaceholder: 'Search customer, phone, or invoice...',
-    partial: 'Partial',
-    paid: 'Paid',
-    unpaid: 'Unpaid',
+    search: 'Search customer, phone, or bill...',
     save: 'Save',
-    cancel: 'Cancel',
-    nextStep: 'Next: Measurements',
     back: 'Back',
-    logout: 'Switch role / Sign out',
-    whatsappBill: 'Send WhatsApp bill',
-    whatsappReminder: 'Send reminder',
-    recordPayment: 'Record payment'
+    nextMeasurements: 'Next: Measurements',
+    logout: 'Switch role',
+    whatsappBill: 'WhatsApp bill',
+    reminder: 'Remind'
   },
   gu: {
     brand: 'સાત્વિકા',
     tagline: 'હેન્ડલૂમ અને બિસ્પોક સ્ટુડિયો',
-    dashboard: 'હોમ',
+    home: 'હોમ',
     invoices: 'બિલ',
-    credits: 'બાકી રકમ',
+    credits: 'બાકી',
     tasks: 'કામકાજ',
     customers: 'ગ્રાહકો',
     products: 'પ્રોડક્ટ્સ',
     expenses: 'ખર્ચ',
     settings: 'સેટિંગ્સ',
-    more: 'વધુ',
-    createInvoice: 'નવું બિલ બનાવો',
+    createInvoice: 'નવું બિલ',
     addCustomer: 'ગ્રાહક ઉમેરો',
     addExpense: 'ખર્ચ ઉમેરો',
     addProduct: 'પ્રોડક્ટ ઉમેરો',
-    totalSales: 'કુલ વેચાણ',
-    cashCollected: 'મળેલ રકમ',
-    pendingCredit: 'બાકી લેણું',
-    activeTasks: 'ચાલુ હેન્ડવર્ક ઓર્ડર',
-    recentInvoices: 'તાજેતરના બિલ',
+    totalSales: 'વેચાણ',
+    collected: 'મળેલ',
+    pending: 'બાકી',
+    activeOrders: 'ચાલુ ઓર્ડર',
     admin: 'એડમિન',
     employee: 'સ્ટાફ',
-    searchPlaceholder: 'ગ્રાહક, ફોન અથવા બિલ નંબર શોધો...',
-    partial: 'અડધું ચૂકવેલ',
-    paid: 'ચૂકવેલ',
-    unpaid: 'બાકી',
+    search: 'ગ્રાહક, ફોન અથવા બિલ શોધો...',
     save: 'સેવ કરો',
-    cancel: 'રદ કરો',
-    nextStep: 'આગળ: માપ',
     back: 'પાછળ',
-    logout: 'રોલ બદલો / લોગ આઉટ',
-    whatsappBill: 'WhatsApp બિલ મોકલો',
-    whatsappReminder: 'રિમાઇન્ડર મોકલો',
-    recordPayment: 'પેમેન્ટ ઉમેરો'
+    nextMeasurements: 'આગળ: માપ',
+    logout: 'રોલ બદલો',
+    whatsappBill: 'WhatsApp બિલ',
+    reminder: 'યાદ અપાવો'
   }
 };
 
@@ -103,10 +89,9 @@ const INITIAL_CUSTOMERS = [
     id: 'C1',
     name: 'Priya Desai',
     phone: '9825012345',
-    altPhone: '',
     city: 'Surat',
     type: 'Bridal',
-    notes: 'Prefers deep back neck with tassel tie.',
+    notes: 'Deep back neck with silk tassel tie.',
     measurements: {
       unit: 'in',
       updatedAt: '12 Dec 2026',
@@ -114,7 +99,11 @@ const INITIAL_CUSTOMERS = [
       bust: '36',
       waist: '30',
       shoulder: '14',
+      armhole: '16',
       sleeveLength: '10.5',
+      sleeveRound: '11',
+      frontNeck: '7',
+      backNeck: '10',
       lehengaLength: '42',
       lehengaWaist: '31',
       hip: '39'
@@ -124,10 +113,9 @@ const INITIAL_CUSTOMERS = [
     id: 'C2',
     name: 'Meera Shah',
     phone: '9879045678',
-    altPhone: '9879045600',
     city: 'Ahmedabad',
     type: 'Regular',
-    notes: 'Likes pure cotton handloom lining.',
+    notes: 'Pure cotton handloom lining preferred.',
     measurements: {
       unit: 'in',
       updatedAt: '05 Dec 2026',
@@ -135,7 +123,11 @@ const INITIAL_CUSTOMERS = [
       bust: '38',
       waist: '32',
       shoulder: '14.5',
+      armhole: '17',
       sleeveLength: '11',
+      sleeveRound: '12',
+      frontNeck: '6.5',
+      backNeck: '9',
       lehengaLength: '41',
       lehengaWaist: '33',
       hip: '41'
@@ -157,6 +149,7 @@ const INITIAL_INVOICES = [
     customerName: 'Priya Desai',
     customerPhone: '9825012345',
     date: '2026-12-20',
+    dueDate: '2027-01-05',
     items: [
       { name: 'Handloom Silk Lehenga Set', qty: 1, price: 28500 },
       { name: 'Custom Zardosi Blouse Work', qty: 1, price: 6500 }
@@ -172,6 +165,7 @@ const INITIAL_INVOICES = [
     customerName: 'Meera Shah',
     customerPhone: '9879045678',
     date: '2026-12-24',
+    dueDate: '2026-12-30',
     items: [{ name: 'Bandhani Dupatta (Pure Gajji)', qty: 1, price: 11500 }],
     total: 11500,
     paid: 11500,
@@ -186,72 +180,178 @@ const INITIAL_EXPENSES = [
 ];
 
 const TASK_STAGES = ['Measured', 'In Handwork', 'Stitching', 'Ready for Trial', 'Delivered'];
+const WEEK_DAYS = [
+  { day: 'S', date: '27', active: true },
+  { day: 'M', date: '28', active: false },
+  { day: 'T', date: '29', active: false },
+  { day: 'W', date: '30', active: false },
+  { day: 'T', date: '31', active: false },
+  { day: 'F', date: '01', active: false },
+  { day: 'S', date: '02', active: false }
+];
 
-const SattikaLogo = ({ size = 40 }) => (
+const SattikaLogo = ({ size = 38 }) => (
   <svg width={size} height={size} viewBox="0 0 120 120" className="shrink-0">
     <circle cx="60" cy="60" r="56" fill="#FFFFFF" stroke="#B91C1C" strokeWidth="4" />
     <circle cx="60" cy="60" r="48" fill="none" stroke="#B91C1C" strokeWidth="1.5" strokeDasharray="4 3" />
     <circle cx="60" cy="36" r="6" fill="#B91C1C" />
-    <text x="60" y="72" textAnchor="middle" fontFamily="Georgia, serif" fontSize="22" fontWeight="700" fill="#191A1C" letterSpacing="1">SATTIKA</text>
+    <text x="60" y="72" textAnchor="middle" fontFamily="Georgia, serif" fontSize="22" fontWeight="700" fill="#111111" letterSpacing="1">SATTIKA</text>
     <text x="60" y="88" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="8" fontWeight="600" fill="#B91C1C" letterSpacing="2">HANDLOOM</text>
   </svg>
 );
 
-const StatusBadge = ({ label, tone = 'neutral' }) => {
-  const styles = {
-    success: 'bg-[#EAF5F0] text-[#268B68]',
-    warning: 'bg-[#FBF1E4] text-[#C8873E]',
-    danger: 'bg-[#FBECEC] text-[#C64E4E]',
-    info: 'bg-[#EAF2FB] text-[#2874C8]',
-    neutral: 'bg-[#F0F1F2] text-[#70747A]'
-  };
+const ProgressRing = ({ percent = 70 }) => {
+  const r = 18;
+  const circ = 2 * Math.PI * r;
+  const offset = circ - (percent / 100) * circ;
   return (
-    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${styles[tone] || styles.neutral}`}>
-      {label}
-    </span>
+    <div className="relative w-12 h-12 flex items-center justify-center shrink-0">
+      <svg className="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
+        <circle cx="22" cy="22" r={r} fill="none" stroke="#E5E7EB" strokeWidth="3.5" />
+        <circle
+          cx="22"
+          cy="22"
+          r={r}
+          fill="none"
+          stroke="#10B981"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+          strokeDasharray={circ}
+          strokeDashoffset={offset}
+        />
+      </svg>
+      <span className="absolute text-[11px] font-semibold text-[#111111] tabular-nums">{percent}%</span>
+    </div>
   );
 };
+
+// Reverted original interactive women's body measurement silhouette
+const BodySilhouette = ({ activeZone, setActiveZone }) => (
+  <div className="bg-[#F5F6F8] rounded-2xl p-4 flex flex-col items-center justify-center">
+    <div className="text-[11px] font-medium text-[#6B7280] mb-2">Tap a zone to enter size</div>
+    <svg viewBox="0 0 220 340" className="w-44 h-64 select-none">
+      {/* Head */}
+      <circle cx="110" cy="34" r="18" fill="#E5E7EB" />
+      <rect x="103" y="51" width="14" height="14" rx="4" fill="#E5E7EB" />
+
+      {/* Upper Body / Blouse */}
+      <path
+        d="M72 72 Q110 62 148 72 L142 152 Q110 160 78 152 Z"
+        onClick={() => setActiveZone('upper')}
+        className="cursor-pointer transition-colors"
+        fill={activeZone === 'upper' ? '#111111' : '#FFFFFF'}
+        stroke={activeZone === 'upper' ? '#111111' : '#D1D5DB'}
+        strokeWidth="2"
+      />
+      <text
+        x="110"
+        y="115"
+        textAnchor="middle"
+        fontSize="11"
+        fontWeight="600"
+        fill={activeZone === 'upper' ? '#FFFFFF' : '#374151'}
+        className="pointer-events-none"
+      >
+        Blouse
+      </text>
+
+      {/* Arms / Sleeves */}
+      <path
+        d="M72 74 L46 142 L62 148 L78 96 Z"
+        onClick={() => setActiveZone('arms')}
+        className="cursor-pointer transition-colors"
+        fill={activeZone === 'arms' ? '#7C83FD' : '#FFFFFF'}
+        stroke={activeZone === 'arms' ? '#7C83FD' : '#D1D5DB'}
+        strokeWidth="2"
+      />
+      <path
+        d="M148 74 L174 142 L158 148 L142 96 Z"
+        onClick={() => setActiveZone('arms')}
+        className="cursor-pointer transition-colors"
+        fill={activeZone === 'arms' ? '#7C83FD' : '#FFFFFF'}
+        stroke={activeZone === 'arms' ? '#7C83FD' : '#D1D5DB'}
+        strokeWidth="2"
+      />
+
+      {/* Lehenga / Bottom */}
+      <path
+        d="M78 156 Q110 164 142 156 L170 306 Q110 318 50 306 Z"
+        onClick={() => setActiveZone('bottom')}
+        className="cursor-pointer transition-colors"
+        fill={activeZone === 'bottom' ? '#10B981' : '#FFFFFF'}
+        stroke={activeZone === 'bottom' ? '#10B981' : '#D1D5DB'}
+        strokeWidth="2"
+      />
+      <text
+        x="110"
+        y="236"
+        textAnchor="middle"
+        fontSize="11"
+        fontWeight="600"
+        fill={activeZone === 'bottom' ? '#FFFFFF' : '#374151'}
+        className="pointer-events-none"
+      >
+        Lehenga
+      </text>
+    </svg>
+    <div className="flex gap-1.5 mt-3">
+      {[
+        { id: 'upper', label: 'Upper Body' },
+        { id: 'arms', label: 'Arms' },
+        { id: 'bottom', label: 'Lehenga' }
+      ].map((z) => (
+        <button
+          key={z.id}
+          type="button"
+          onClick={() => setActiveZone(z.id)}
+          className={`px-3 py-1.5 rounded-full text-xs font-medium transition ${
+            activeZone === z.id ? 'bg-[#111111] text-white' : 'bg-white text-[#6B7280] border border-[#EAECEF]'
+          }`}
+        >
+          {z.label}
+        </button>
+      ))}
+    </div>
+  </div>
+);
 
 export default function App() {
   const [role, setRole] = useState(null);
   const [lang, setLang] = useState('en');
-  const [tab, setTab] = useState('dashboard');
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [tab, setTab] = useState('home');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [actionMenuOpen, setActionMenuOpen] = useState(false);
 
   const [customers, setCustomers] = useState(INITIAL_CUSTOMERS);
-  const [products, setProducts] = useState(INITIAL_PRODUCTS);
+  const [products] = useState(INITIAL_PRODUCTS);
   const [invoices, setInvoices] = useState(INITIAL_INVOICES);
   const [expenses, setExpenses] = useState(INITIAL_EXPENSES);
 
   const [upiId, setUpiId] = useState('sattika@icici');
   const [gstEnabled, setGstEnabled] = useState(false);
-  const [empPermissions, setEmpPermissions] = useState({
-    canSeeTotals: false,
-    canEditInvoices: false,
-    canDeleteCustomers: false
-  });
+  const [empCanSeeTotals, setEmpCanSeeTotals] = useState(false);
 
   const [showCreateInvoice, setShowCreateInvoice] = useState(false);
   const [showAddCustomer, setShowAddCustomer] = useState(false);
   const [showAddExpense, setShowAddExpense] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
 
-  // Create invoice state
+  // Invoice draft
   const [invCustomerId, setInvCustomerId] = useState(INITIAL_CUSTOMERS[0].id);
   const [invItems, setInvItems] = useState([{ name: 'Handloom Silk Lehenga Set', qty: 1, price: 28500 }]);
   const [invPaid, setInvPaid] = useState('15000');
   const [invMode, setInvMode] = useState('UPI');
 
-  // Add customer 2-step state
+  // 2-step customer draft
   const [custStep, setCustStep] = useState(1);
-  const [newCust, setNewCust] = useState({
-    name: '', phone: '', altPhone: '', city: 'Surat', type: 'Regular', notes: '',
-    unit: 'in', blouseLength: '', bust: '', waist: '', shoulder: '', sleeveLength: '', lehengaLength: '', lehengaWaist: '', hip: ''
-  });
   const [activeZone, setActiveZone] = useState('upper');
+  const [newCust, setNewCust] = useState({
+    name: '', phone: '', city: 'Surat', type: 'Regular', notes: '', unit: 'in',
+    blouseLength: '', bust: '', waist: '', shoulder: '', armhole: '',
+    sleeveLength: '', sleeveRound: '', frontNeck: '', backNeck: '',
+    lehengaLength: '', lehengaWaist: '', hip: ''
+  });
 
-  // Add expense state
+  // Expense draft
   const [expTitle, setExpTitle] = useState('');
   const [expAmount, setExpAmount] = useState('');
 
@@ -263,80 +363,84 @@ export default function App() {
     const totalCollected = invoices.reduce((s, i) => s + i.paid, 0);
     const totalCredit = totalSales - totalCollected;
     const totalExpenses = expenses.reduce((s, e) => s + e.amount, 0);
-    const activeTasks = invoices.filter((i) => i.status !== 'Delivered').length;
-    return { totalSales, totalCollected, totalCredit, totalExpenses, activeTasks };
+    const activeOrders = invoices.filter((i) => i.status !== 'Delivered').length;
+    const paidPercent = totalSales > 0 ? Math.round((totalCollected / totalSales) * 100) : 0;
+    return { totalSales, totalCollected, totalCredit, totalExpenses, activeOrders, paidPercent };
   }, [invoices, expenses]);
 
   const formatINR = (num) => `₹${Number(num || 0).toLocaleString('en-IN')}`;
-
-  const getWaLink = (phone, message) => `https://wa.me/91${phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+  const getWaLink = (phone, msg) => `https://wa.me/91${phone.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`;
 
   const handleSaveInvoice = () => {
     const cust = customers.find((c) => c.id === invCustomerId) || customers[0];
-    const subtotal = invItems.reduce((s, item) => s + Number(item.qty || 1) * Number(item.price || 0), 0);
+    const subtotal = invItems.reduce((s, i) => s + Number(i.qty || 1) * Number(i.price || 0), 0);
     const total = gstEnabled ? Math.round(subtotal * 1.05) : subtotal;
     const paid = Math.min(total, Math.max(0, Number(invPaid || 0)));
-    const newInv = {
-      id: `INV-${1044 + invoices.length}`,
-      customerId: cust.id,
-      customerName: cust.name,
-      customerPhone: cust.phone,
-      date: new Date().toISOString().slice(0, 10),
-      items: invItems,
-      total,
-      paid,
-      status: 'Measured',
-      paymentMode: invMode
-    };
-    setInvoices([newInv, ...invoices]);
+    setInvoices([
+      {
+        id: `INV-${1044 + invoices.length}`,
+        customerId: cust.id,
+        customerName: cust.name,
+        customerPhone: cust.phone,
+        date: new Date().toISOString().slice(0, 10),
+        dueDate: '2027-01-10',
+        items: invItems,
+        total,
+        paid,
+        status: 'Measured',
+        paymentMode: invMode
+      },
+      ...invoices
+    ]);
     setShowCreateInvoice(false);
     setTab('invoices');
   };
 
   const handleSaveCustomer = () => {
     if (!newCust.name || !newCust.phone) return;
-    const created = {
-      id: `C${customers.length + 1}`,
-      name: newCust.name,
-      phone: newCust.phone,
-      altPhone: newCust.altPhone,
-      city: newCust.city,
-      type: newCust.type,
-      notes: newCust.notes,
-      measurements: {
-        unit: newCust.unit,
-        updatedAt: 'Today',
-        blouseLength: newCust.blouseLength,
-        bust: newCust.bust,
-        waist: newCust.waist,
-        shoulder: newCust.shoulder,
-        sleeveLength: newCust.sleeveLength,
-        lehengaLength: newCust.lehengaLength,
-        lehengaWaist: newCust.lehengaWaist,
-        hip: newCust.hip
-      }
-    };
-    setCustomers([created, ...customers]);
+    setCustomers([
+      {
+        id: `C${customers.length + 1}`,
+        name: newCust.name,
+        phone: newCust.phone,
+        city: newCust.city,
+        type: newCust.type,
+        notes: newCust.notes,
+        measurements: {
+          unit: newCust.unit,
+          updatedAt: 'Today',
+          blouseLength: newCust.blouseLength,
+          bust: newCust.bust,
+          waist: newCust.waist,
+          shoulder: newCust.shoulder,
+          armhole: newCust.armhole,
+          sleeveLength: newCust.sleeveLength,
+          sleeveRound: newCust.sleeveRound,
+          frontNeck: newCust.frontNeck,
+          backNeck: newCust.backNeck,
+          lehengaLength: newCust.lehengaLength,
+          lehengaWaist: newCust.lehengaWaist,
+          hip: newCust.hip
+        }
+      },
+      ...customers
+    ]);
     setShowAddCustomer(false);
     setCustStep(1);
     setNewCust({
-      name: '', phone: '', altPhone: '', city: 'Surat', type: 'Regular', notes: '',
-      unit: 'in', blouseLength: '', bust: '', waist: '', shoulder: '', sleeveLength: '', lehengaLength: '', lehengaWaist: '', hip: ''
+      name: '', phone: '', city: 'Surat', type: 'Regular', notes: '', unit: 'in',
+      blouseLength: '', bust: '', waist: '', shoulder: '', armhole: '',
+      sleeveLength: '', sleeveRound: '', frontNeck: '', backNeck: '',
+      lehengaLength: '', lehengaWaist: '', hip: ''
     });
   };
 
-  const handleRecordPayment = (invId, addAmount) => {
-    setInvoices((prev) =>
-      prev.map((inv) =>
-        inv.id === invId
-          ? { ...inv, paid: Math.min(inv.total, inv.paid + Number(addAmount || 0)) }
-          : inv
-      )
-    );
+  const handleMarkPaid = (id) => {
+    setInvoices((prev) => prev.map((inv) => (inv.id === id ? { ...inv, paid: inv.total } : inv)));
   };
 
-  const handleStatusChange = (invId, newStatus) => {
-    setInvoices((prev) => prev.map((inv) => (inv.id === invId ? { ...inv, status: newStatus } : inv)));
+  const handleStatusChange = (id, status) => {
+    setInvoices((prev) => prev.map((inv) => (inv.id === id ? { ...inv, status } : inv)));
   };
 
   const handleAddExpense = () => {
@@ -358,34 +462,34 @@ export default function App() {
 
   if (!role) {
     return (
-      <div className="min-h-screen bg-[#F5F6F7] flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white border border-[#E7E8EA] rounded-2xl p-6 md:p-8">
+      <div className="min-h-screen bg-[#F2F3F5] flex items-center justify-center p-4">
+        <div className="w-full max-w-sm bg-white rounded-3xl p-7 shadow-sm border border-[#EAECEF]">
           <div className="flex flex-col items-center text-center mb-6">
-            <SattikaLogo size={76} />
-            <h1 className="mt-4 text-2xl font-semibold text-[#191A1C]">{t.brand}</h1>
-            <p className="text-sm text-[#70747A] mt-1">{t.tagline}</p>
+            <SattikaLogo size={72} />
+            <h1 className="mt-4 text-2xl font-semibold tracking-tight text-[#111111]">{t.brand}</h1>
+            <p className="text-sm text-[#6B7280] mt-1">{t.tagline}</p>
           </div>
           <div className="flex justify-center mb-6">
             <button
               onClick={() => setLang(lang === 'en' ? 'gu' : 'en')}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#E7E8EA] bg-[#F8F8F8] text-sm font-medium text-[#191A1C]"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#F5F6F8] text-xs font-medium text-[#111111]"
             >
-              <Globe className="w-4 h-4 text-[#70747A]" />
+              <Globe className="w-3.5 h-3.5 text-[#6B7280]" />
               {lang === 'en' ? 'English · ગુજરાતી' : 'ગુજરાતી · English'}
             </button>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <button
               onClick={() => setRole('admin')}
-              className="w-full min-h-[48px] bg-[#2874C8] text-white rounded-xl text-sm font-medium hover:opacity-95 transition"
+              className="w-full min-h-[48px] bg-[#111111] text-white rounded-full text-sm font-medium hover:opacity-90 transition"
             >
-              Sign in as {t.admin}
+              Continue as {t.admin}
             </button>
             <button
               onClick={() => setRole('employee')}
-              className="w-full min-h-[48px] bg-white border border-[#E7E8EA] text-[#191A1C] rounded-xl text-sm font-medium hover:bg-[#F8F8F8] transition"
+              className="w-full min-h-[48px] bg-[#F5F6F8] text-[#111111] rounded-full text-sm font-medium hover:bg-[#EAECEF] transition"
             >
-              Sign in as {t.employee}
+              Continue as {t.employee}
             </button>
           </div>
         </div>
@@ -394,587 +498,601 @@ export default function App() {
   }
 
   const navItems = [
-    { id: 'dashboard', label: t.dashboard, icon: LayoutDashboard },
+    { id: 'home', label: t.home, icon: Home },
     { id: 'invoices', label: t.invoices, icon: FileText },
-    { id: 'credits', label: t.credits, icon: CreditCard, badge: invoices.filter((i) => i.total > i.paid).length },
-    { id: 'tasks', label: t.tasks, icon: CheckSquare, badge: stats.activeTasks },
+    { id: 'credits', label: t.credits, icon: CreditCard },
+    { id: 'tasks', label: t.tasks, icon: CheckSquare },
     { id: 'customers', label: t.customers, icon: Users },
     { id: 'products', label: t.products, icon: ShoppingBag },
     { id: 'expenses', label: t.expenses, icon: Receipt },
     ...(isAdmin ? [{ id: 'settings', label: t.settings, icon: Settings }] : [])
   ];
 
-  const invSubtotal = invItems.reduce((s, item) => s + Number(item.qty || 1) * Number(item.price || 0), 0);
+  const invSubtotal = invItems.reduce((s, i) => s + Number(i.qty || 1) * Number(i.price || 0), 0);
   const invTotal = gstEnabled ? Math.round(invSubtotal * 1.05) : invSubtotal;
   const invDue = Math.max(0, invTotal - Number(invPaid || 0));
 
   return (
-    <div className="min-h-screen bg-[#F5F6F7] flex flex-col md:flex-row">
-      {/* iPad & Desktop Sidebar */}
-      <aside className="hidden md:flex md:flex-col md:w-60 lg:w-64 bg-white border-r border-[#E7E8EA] shrink-0 h-screen sticky top-0">
-        <div className="p-5 flex items-center gap-3 border-b border-[#E7E8EA]">
-          <SattikaLogo size={38} />
-          <div>
-            <div className="font-semibold text-[#191A1C] leading-tight">{t.brand}</div>
-            <div className="text-xs text-[#70747A]">{isAdmin ? t.admin : t.employee}</div>
+    <div className="min-h-screen bg-[#F2F3F5] p-0 md:p-3 lg:p-4">
+      <div className="min-h-screen md:min-h-[calc(100vh-2rem)] bg-white md:rounded-[28px] md:border md:border-[#EAECEF] flex flex-col md:flex-row overflow-hidden">
+        {/* Narrow Icon Rail (iPad & Desktop) */}
+        <aside className="hidden md:flex flex-col items-center justify-between w-[72px] py-5 border-r border-[#EAECEF] bg-white shrink-0">
+          <div className="flex flex-col items-center gap-6">
+            <button onClick={() => setTab('home')} title={t.brand}>
+              <SattikaLogo size={38} />
+            </button>
+            <nav className="flex flex-col items-center gap-2">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const active = tab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setTab(item.id)}
+                    title={item.label}
+                    className={`w-11 h-11 rounded-2xl flex items-center justify-center transition ${
+                      active ? 'bg-[#111111] text-white shadow-sm' : 'text-[#6B7280] hover:bg-[#F5F6F8] hover:text-[#111111]'
+                    }`}
+                  >
+                    <Icon className="w-[19px] h-[19px]" strokeWidth={1.9} />
+                  </button>
+                );
+              })}
+            </nav>
           </div>
-        </div>
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = tab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setTab(item.id)}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition ${
-                  active ? 'bg-[#EAF2FB] text-[#2874C8]' : 'text-[#70747A] hover:bg-[#F8F8F8] hover:text-[#191A1C]'
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <Icon className="w-[18px] h-[18px]" strokeWidth={1.8} />
-                  {item.label}
-                </span>
-                {item.badge > 0 && (
-                  <span className={`text-xs px-2 py-0.5 rounded-full tabular-nums ${active ? 'bg-white text-[#2874C8]' : 'bg-[#F0F1F2] text-[#70747A]'}`}>
-                    {item.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
-        <div className="p-3 border-t border-[#E7E8EA]">
           <button
             onClick={() => setRole(null)}
-            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-[#70747A] hover:bg-[#F8F8F8] hover:text-[#191A1C]"
+            title={t.logout}
+            className="w-11 h-11 rounded-2xl flex items-center justify-center text-[#6B7280] hover:bg-[#F5F6F8] hover:text-[#111111]"
           >
-            <LogOut className="w-4 h-4" />
-            {t.logout}
+            <LogOut className="w-[18px] h-[18px]" />
           </button>
-        </div>
-      </aside>
+        </aside>
 
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0 pb-20 md:pb-0">
-        {/* Top Header */}
-        <header className="sticky top-0 z-20 bg-white border-b border-[#E7E8EA] px-4 md:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 md:hidden">
-            <SattikaLogo size={32} />
-            <span className="font-semibold text-[#191A1C]">{t.brand}</span>
-          </div>
-          <div className="hidden md:block">
-            <h1 className="text-lg font-semibold text-[#191A1C] capitalize">
-              {navItems.find((n) => n.id === tab)?.label}
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setLang(lang === 'en' ? 'gu' : 'en')}
-              className="min-h-[40px] px-3 rounded-lg border border-[#E7E8EA] bg-white text-xs font-medium text-[#191A1C] flex items-center gap-1.5"
-            >
-              <Globe className="w-3.5 h-3.5 text-[#70747A]" />
-              {lang === 'en' ? 'EN' : 'ગુ'}
-            </button>
-
-            {/* Split Action Dropdown */}
-            <div className="relative flex">
-              <button
-                onClick={() => setShowCreateInvoice(true)}
-                className="min-h-[40px] px-3.5 bg-[#2874C8] text-white text-sm font-medium rounded-l-lg flex items-center gap-1.5 hover:opacity-95"
-              >
-                <Plus className="w-4 h-4" />
-                <span className="hidden sm:inline">{t.createInvoice}</span>
-                <span className="sm:hidden">Bill</span>
-              </button>
-              <button
-                onClick={() => setMenuOpen(!menuOpen)}
-                className="min-h-[40px] px-2 bg-[#2874C8] text-white border-l border-white/25 rounded-r-lg hover:opacity-95"
-                aria-label="More actions"
-              >
-                <ChevronDown className="w-4 h-4" />
-              </button>
-              {menuOpen && (
-                <div className="absolute right-0 top-12 w-48 bg-white border border-[#E7E8EA] rounded-xl shadow-[0_8px_28px_rgba(16,24,40,0.12)] py-1.5 z-30">
-                  <button
-                    onClick={() => { setShowAddCustomer(true); setMenuOpen(false); }}
-                    className="w-full text-left px-4 py-2.5 text-sm text-[#191A1C] hover:bg-[#F8F8F8]"
-                  >
-                    + {t.addCustomer}
-                  </button>
-                  <button
-                    onClick={() => { setShowAddExpense(true); setMenuOpen(false); }}
-                    className="w-full text-left px-4 py-2.5 text-sm text-[#191A1C] hover:bg-[#F8F8F8]"
-                  >
-                    + {t.addExpense}
-                  </button>
-                  <button
-                    onClick={() => { setTab('products'); setMenuOpen(false); }}
-                    className="w-full text-left px-4 py-2.5 text-sm text-[#191A1C] hover:bg-[#F8F8F8]"
-                  >
-                    + {t.addProduct}
-                  </button>
+        {/* Main Workspace */}
+        <div className="flex-1 flex flex-col min-w-0 pb-24 md:pb-6">
+          {/* Top Header */}
+          <header className="px-4 md:px-7 pt-4 pb-3 flex items-center justify-between gap-3 border-b border-[#EAECEF]">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="md:hidden">
+                <SattikaLogo size={34} />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 text-xs text-[#6B7280]">
+                  <span>{t.brand}</span>
+                  <span>/</span>
+                  <span className="text-[#111111] font-medium capitalize">{navItems.find((n) => n.id === tab)?.label}</span>
                 </div>
-              )}
+                <h1 className="text-lg md:text-xl font-semibold text-[#111111] truncate">
+                  {tab === 'home' ? (isAdmin ? 'Overview' : 'Staff desk') : navItems.find((n) => n.id === tab)?.label}
+                </h1>
+              </div>
             </div>
-          </div>
-        </header>
 
-        {/* Page Body */}
-        <main className="flex-1 p-4 md:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-5">
-          {tab === 'dashboard' && (
-            <>
-              {(isAdmin || empPermissions.canSeeTotals) ? (
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="bg-white border border-[#E7E8EA] rounded-2xl p-4 md:p-5">
-                    <div className="text-xs font-medium text-[#70747A]">{t.totalSales}</div>
-                    <div className="mt-2 text-2xl md:text-3xl font-medium text-[#191A1C] tabular-nums">{formatINR(stats.totalSales)}</div>
-                  </div>
-                  <div className="bg-white border border-[#E7E8EA] rounded-2xl p-4 md:p-5">
-                    <div className="text-xs font-medium text-[#70747A]">{t.cashCollected}</div>
-                    <div className="mt-2 text-2xl md:text-3xl font-medium text-[#268B68] tabular-nums">{formatINR(stats.totalCollected)}</div>
-                  </div>
-                  <div className="bg-white border border-[#E7E8EA] rounded-2xl p-4 md:p-5">
-                    <div className="text-xs font-medium text-[#70747A]">{t.pendingCredit}</div>
-                    <div className="mt-2 text-2xl md:text-3xl font-medium text-[#C8873E] tabular-nums">{formatINR(stats.totalCredit)}</div>
-                  </div>
-                  <div className="bg-white border border-[#E7E8EA] rounded-2xl p-4 md:p-5">
-                    <div className="text-xs font-medium text-[#70747A]">{t.activeTasks}</div>
-                    <div className="mt-2 text-2xl md:text-3xl font-medium text-[#191A1C] tabular-nums">{stats.activeTasks}</div>
-                  </div>
-                </div>
-              ) : (
-                <div className="bg-white border border-[#E7E8EA] rounded-2xl p-5 flex items-center justify-between">
-                  <div>
-                    <div className="text-sm font-medium text-[#191A1C]">Staff workspace</div>
-                    <div className="text-xs text-[#70747A] mt-0.5">Create invoices, add customer measurements, and log daily expenses.</div>
-                  </div>
-                  <StatusBadge label={`${stats.activeTasks} active orders`} tone="info" />
-                </div>
-              )}
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={() => setLang(lang === 'en' ? 'gu' : 'en')}
+                className="h-10 px-3 rounded-full bg-[#F5F6F8] text-xs font-medium text-[#111111] inline-flex items-center gap-1.5"
+              >
+                <Globe className="w-3.5 h-3.5 text-[#6B7280]" />
+                {lang === 'en' ? 'EN' : 'ગુ'}
+              </button>
 
-              <div className="bg-white border border-[#E7E8EA] rounded-2xl p-4 md:p-5">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-base font-semibold text-[#191A1C]">{t.recentInvoices}</h2>
-                  <button onClick={() => setTab('invoices')} className="text-sm font-medium text-[#2874C8]">View all</button>
-                </div>
-                <div className="divide-y divide-[#E7E8EA]">
-                  {invoices.slice(0, 5).map((inv) => {
-                    const due = inv.total - inv.paid;
-                    return (
-                      <div key={inv.id} className="py-3.5 flex items-center justify-between gap-3">
-                        <div>
-                          <div className="text-sm font-medium text-[#191A1C]">{inv.customerName}</div>
-                          <div className="text-xs text-[#70747A] mt-0.5 tabular-nums">{inv.id} · {inv.date}</div>
+              <div className="relative flex">
+                <button
+                  onClick={() => setShowCreateInvoice(true)}
+                  className="h-10 pl-4 pr-3 bg-[#111111] text-white text-xs sm:text-sm font-medium rounded-l-full inline-flex items-center gap-1.5 hover:opacity-90"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>{t.createInvoice}</span>
+                </button>
+                <button
+                  onClick={() => setActionMenuOpen(!actionMenuOpen)}
+                  className="h-10 px-2.5 bg-[#111111] text-white border-l border-white/20 rounded-r-full hover:opacity-90"
+                  aria-label="More actions"
+                >
+                  <ChevronDown className="w-4 h-4" />
+                </button>
+                {actionMenuOpen && (
+                  <div className="absolute right-0 top-12 w-44 bg-white border border-[#EAECEF] rounded-2xl shadow-lg py-1.5 z-40">
+                    <button onClick={() => { setShowAddCustomer(true); setActionMenuOpen(false); }} className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#F5F6F8]">+ {t.addCustomer}</button>
+                    <button onClick={() => { setShowAddExpense(true); setActionMenuOpen(false); }} className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#F5F6F8]">+ {t.addExpense}</button>
+                    <button onClick={() => { setTab('products'); setActionMenuOpen(false); }} className="w-full text-left px-4 py-2.5 text-sm hover:bg-[#F5F6F8]">+ {t.addProduct}</button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </header>
+
+          {/* Content Area */}
+          <main className="p-4 md:p-7 space-y-5 overflow-y-auto">
+            {tab === 'home' && (
+              <>
+                {/* Weekly Strip + Featured Card (inspired by screenshot 4) */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                  <div className="lg:col-span-2 space-y-5">
+                    {(isAdmin || empCanSeeTotals) ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        {/* Metric 1 - Amber bar */}
+                        <div className="bg-white border border-[#EAECEF] rounded-2xl p-4">
+                          <div className="flex items-center justify-between text-xs text-[#6B7280] mb-3">
+                            <span>{t.totalSales}</span>
+                            <span className="font-medium text-[#111111] tabular-nums">{invoices.length} bills</span>
+                          </div>
+                          <div className="text-xl font-semibold text-[#111111] tabular-nums mb-3">{formatINR(stats.totalSales)}</div>
+                          <div className="h-1.5 w-full bg-[#F2F3F5] rounded-full overflow-hidden">
+                            <div className="h-full bg-[#F59E0B] rounded-full" style={{ width: '72%' }} />
+                          </div>
                         </div>
-                        <div className="text-right">
-                          <div className="text-sm font-medium text-[#191A1C] tabular-nums">{formatINR(inv.total)}</div>
-                          <div className="mt-1">
-                            {due === 0 ? (
-                              <StatusBadge label={t.paid} tone="success" />
-                            ) : inv.paid > 0 ? (
-                              <StatusBadge label={`${t.partial} · ${formatINR(due)} due`} tone="warning" />
-                            ) : (
-                              <StatusBadge label={t.unpaid} tone="danger" />
-                            )}
+
+                        {/* Metric 2 - Lavender bar */}
+                        <div className="bg-white border border-[#EAECEF] rounded-2xl p-4">
+                          <div className="flex items-center justify-between text-xs text-[#6B7280] mb-3">
+                            <span>{t.pending}</span>
+                            <span className="font-medium text-[#111111] tabular-nums">{invoices.filter((i) => i.total > i.paid).length} due</span>
+                          </div>
+                          <div className="text-xl font-semibold text-[#111111] tabular-nums mb-3">{formatINR(stats.totalCredit)}</div>
+                          <div className="h-1.5 w-full bg-[#F2F3F5] rounded-full overflow-hidden">
+                            <div className="h-full bg-[#7C83FD] rounded-full" style={{ width: `${100 - stats.paidPercent}%` }} />
+                          </div>
+                        </div>
+
+                        {/* Metric 3 - Mint bar */}
+                        <div className="bg-white border border-[#EAECEF] rounded-2xl p-4">
+                          <div className="flex items-center justify-between text-xs text-[#6B7280] mb-3">
+                            <span>{t.collected}</span>
+                            <span className="font-medium text-[#10B981] tabular-nums">{stats.paidPercent}%</span>
+                          </div>
+                          <div className="text-xl font-semibold text-[#111111] tabular-nums mb-3">{formatINR(stats.totalCollected)}</div>
+                          <div className="h-1.5 w-full bg-[#F2F3F5] rounded-full overflow-hidden">
+                            <div className="h-full bg-[#10B981] rounded-full" style={{ width: `${stats.paidPercent}%` }} />
                           </div>
                         </div>
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </>
-          )}
+                    ) : null}
 
-          {tab === 'invoices' && (
-            <div className="space-y-4">
-              <div className="relative">
-                <Search className="w-4 h-4 text-[#969BA1] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={t.searchPlaceholder}
-                  className="w-full min-h-[44px] pl-10 pr-4 bg-white border border-[#E7E8EA] rounded-xl text-sm focus:outline-none focus:border-[#2874C8]"
-                />
-              </div>
-              <div className="space-y-3">
-                {invoices
-                  .filter((i) => i.customerName.toLowerCase().includes(searchQuery.toLowerCase()) || i.id.toLowerCase().includes(searchQuery.toLowerCase()))
-                  .map((inv) => {
-                    const due = inv.total - inv.paid;
-                    return (
-                      <div key={inv.id} className="bg-white border border-[#E7E8EA] rounded-2xl p-4 md:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-semibold text-[#191A1C]">{inv.customerName}</span>
-                            <StatusBadge label={inv.status} tone="info" />
+                    {/* Compact Count Cards (inspired by screenshot 1) */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {[
+                        { label: t.invoices, value: invoices.length, go: 'invoices', bg: 'bg-[#EEF0FF] text-[#4F46E5]' },
+                        { label: t.activeOrders, value: stats.activeOrders, go: 'tasks', bg: 'bg-[#FFF7ED] text-[#D97706]' },
+                        { label: t.customers, value: customers.length, go: 'customers', bg: 'bg-[#ECFDF5] text-[#059669]' },
+                        { label: t.expenses, value: expenses.length, go: 'expenses', bg: 'bg-[#F3F4F6] text-[#374151]' }
+                      ].map((card) => (
+                        <button
+                          key={card.label}
+                          onClick={() => setTab(card.go)}
+                          className="bg-[#F8F9FA] hover:bg-[#F1F3F5] border border-[#EAECEF] rounded-2xl p-3.5 flex items-center justify-between text-left transition"
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-sm font-semibold tabular-nums ${card.bg}`}>
+                              {card.value}
+                            </div>
+                            <span className="text-xs font-medium text-[#374151]">{card.label}</span>
                           </div>
-                          <div className="text-xs text-[#70747A] mt-1 tabular-nums">{inv.id} · {inv.date} · {inv.paymentMode}</div>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-3">
-                          <div className="text-left sm:text-right mr-2">
-                            <div className="text-sm font-semibold text-[#191A1C] tabular-nums">{formatINR(inv.total)}</div>
-                            <div className="text-xs text-[#70747A] tabular-nums">Due: {formatINR(due)}</div>
-                          </div>
-                          <a
-                            href={getWaLink(inv.customerPhone, `Namaste ${inv.customerName}, your Sattika invoice ${inv.id} total is ${formatINR(inv.total)}. Balance due: ${formatINR(due)}. Pay via UPI: ${upiId}`)}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="min-h-[40px] px-3 rounded-lg bg-[#EAF5F0] text-[#268B68] text-xs font-medium inline-flex items-center gap-1.5"
-                          >
-                            <MessageCircle className="w-4 h-4" />
-                            {t.whatsappBill}
-                          </a>
-                        </div>
+                          <ChevronRight className="w-4 h-4 text-[#9CA3AF]" />
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Recent Invoices: Card on Mobile, Clean Table on Desktop/iPad */}
+                    <div className="bg-white border border-[#EAECEF] rounded-2xl p-4 md:p-5">
+                      <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-sm font-semibold text-[#111111]">Recent invoices</h2>
+                        <button onClick={() => setTab('invoices')} className="text-xs font-medium text-[#6B7280] hover:text-[#111111]">View all</button>
                       </div>
-                    );
-                  })}
-              </div>
-            </div>
-          )}
 
-          {tab === 'credits' && (
-            <div className="space-y-3">
-              {invoices.filter((i) => i.total > i.paid).length === 0 ? (
-                <div className="bg-white border border-[#E7E8EA] rounded-2xl p-8 text-center text-sm text-[#70747A]">
-                  No pending credit balances.
+                      {/* Mobile Cards */}
+                      <div className="space-y-2.5 md:hidden">
+                        {invoices.map((inv) => {
+                          const due = inv.total - inv.paid;
+                          return (
+                            <div key={inv.id} className="bg-[#F5F6F8] rounded-2xl p-3.5 flex items-center justify-between">
+                              <div>
+                                <div className="text-sm font-medium text-[#111111]">{inv.customerName}</div>
+                                <div className="text-xs text-[#6B7280] tabular-nums mt-0.5">{inv.id} · {inv.status}</div>
+                              </div>
+                              <div className="text-right">
+                                <div className="text-sm font-semibold text-[#111111] tabular-nums">{formatINR(inv.total)}</div>
+                                <div className={`text-[11px] font-medium tabular-nums ${due === 0 ? 'text-[#10B981]' : 'text-[#D97706]'}`}>
+                                  {due === 0 ? 'Paid' : `${formatINR(due)} due`}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* iPad / Desktop Table */}
+                      <div className="hidden md:block overflow-x-auto">
+                        <table className="w-full text-sm">
+                          <thead>
+                            <tr className="text-left text-xs text-[#6B7280] border-b border-[#EAECEF]">
+                              <th className="pb-2.5 font-medium">Customer</th>
+                              <th className="pb-2.5 font-medium">Bill</th>
+                              <th className="pb-2.5 font-medium">Stage</th>
+                              <th className="pb-2.5 font-medium text-right">Total</th>
+                              <th className="pb-2.5 font-medium text-right">Status</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#EAECEF]">
+                            {invoices.map((inv) => {
+                              const due = inv.total - inv.paid;
+                              return (
+                                <tr key={inv.id} className="hover:bg-[#F8F9FA]">
+                                  <td className="py-3 font-medium text-[#111111]">{inv.customerName}</td>
+                                  <td className="py-3 text-[#6B7280] tabular-nums">{inv.id}</td>
+                                  <td className="py-3">
+                                    <span className="px-2.5 py-1 rounded-full bg-[#F5F6F8] text-xs text-[#374151]">{inv.status}</span>
+                                  </td>
+                                  <td className="py-3 text-right font-medium text-[#111111] tabular-nums">{formatINR(inv.total)}</td>
+                                  <td className="py-3 text-right">
+                                    <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${due === 0 ? 'bg-[#ECFDF5] text-[#059669]' : 'bg-[#FFF7ED] text-[#D97706]'}`}>
+                                      {due === 0 ? 'Paid' : `${formatINR(due)} due`}
+                                    </span>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Right Side Panel (inspired by screenshot 1 & 4) */}
+                  <div className="space-y-4">
+                    <div className="bg-white border border-[#EAECEF] rounded-2xl p-4">
+                      <div className="flex items-center justify-between mb-3">
+                        <span className="text-xs font-semibold text-[#111111]">Dec 2026</span>
+                        <Calendar className="w-4 h-4 text-[#6B7280]" />
+                      </div>
+                      <div className="grid grid-cols-7 gap-1 text-center">
+                        {WEEK_DAYS.map((d) => (
+                          <div key={d.date} className="flex flex-col items-center gap-1">
+                            <span className="text-[11px] text-[#9CA3AF]">{d.day}</span>
+                            <span className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-medium tabular-nums ${d.active ? 'bg-[#111111] text-white' : 'text-[#374151]'}`}>
+                              {d.date}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {invoices[0] && (
+                      <div className="bg-[#7C83FD] text-white rounded-2xl p-4">
+                        <div className="text-xs text-white/80">Next priority order</div>
+                        <div className="text-base font-semibold mt-1">{invoices[0].customerName}</div>
+                        <div className="text-xs text-white/85 mt-1">{invoices[0].items[0]?.name} · {invoices[0].status}</div>
+                        <button
+                          onClick={() => setTab('tasks')}
+                          className="mt-3 px-3.5 py-1.5 rounded-full bg-white text-[#111111] text-xs font-medium"
+                        >
+                          Manage task
+                        </button>
+                      </div>
+                    )}
+
+                    {(isAdmin || empCanSeeTotals) && (
+                      <div className="bg-white border border-[#EAECEF] rounded-2xl p-4 flex items-center justify-between">
+                        <div>
+                          <div className="text-xs text-[#6B7280]">Collection ratio</div>
+                          <div className="text-lg font-semibold text-[#111111] tabular-nums mt-0.5">{formatINR(stats.totalCollected)}</div>
+                        </div>
+                        <ProgressRing percent={stats.paidPercent} />
+                      </div>
+                    )}
+                  </div>
                 </div>
-              ) : (
-                invoices.filter((i) => i.total > i.paid).map((inv) => {
+              </>
+            )}
+
+            {tab === 'invoices' && (
+              <div className="space-y-4">
+                <div className="relative">
+                  <Search className="w-4 h-4 text-[#9CA3AF] absolute left-4 top-1/2 -translate-y-1/2" />
+                  <input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={t.search}
+                    className="w-full h-11 pl-11 pr-4 rounded-full bg-[#F5F6F8] text-sm focus:outline-none focus:ring-2 focus:ring-[#111111]/10"
+                  />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  {invoices
+                    .filter((i) => i.customerName.toLowerCase().includes(searchQuery.toLowerCase()) || i.id.toLowerCase().includes(searchQuery.toLowerCase()))
+                    .map((inv) => {
+                      const due = inv.total - inv.paid;
+                      const pct = inv.total > 0 ? Math.round((inv.paid / inv.total) * 100) : 0;
+                      return (
+                        <div key={inv.id} className="bg-white border border-[#EAECEF] rounded-3xl p-5 space-y-4">
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <div className="font-semibold text-[#111111]">{inv.customerName}</div>
+                              <div className="text-xs text-[#6B7280] tabular-nums mt-0.5">{inv.id} · {inv.date}</div>
+                            </div>
+                            <ProgressRing percent={pct} />
+                          </div>
+                          <div className="grid grid-cols-2 gap-2.5">
+                            <div className="bg-[#F5F6F8] rounded-xl p-3">
+                              <div className="text-[11px] text-[#6B7280]">Total</div>
+                              <div className="text-sm font-semibold text-[#111111] tabular-nums">{formatINR(inv.total)}</div>
+                            </div>
+                            <div className="bg-[#F5F6F8] rounded-xl p-3">
+                              <div className="text-[11px] text-[#6B7280]">Balance due</div>
+                              <div className="text-sm font-semibold text-[#111111] tabular-nums">{formatINR(due)}</div>
+                            </div>
+                          </div>
+                          <div className="flex items-center justify-between pt-1">
+                            <span className="px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#059669] text-xs font-medium">
+                              {inv.status}
+                            </span>
+                            <a
+                              href={getWaLink(inv.customerPhone, `Namaste ${inv.customerName}, your Sattika invoice ${inv.id} is ${formatINR(inv.total)}. Balance due: ${formatINR(due)}. UPI: ${upiId}`)}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="px-3.5 py-2 rounded-full bg-[#111111] text-white text-xs font-medium inline-flex items-center gap-1.5"
+                            >
+                              <MessageCircle className="w-3.5 h-3.5" />
+                              {t.whatsappBill}
+                            </a>
+                          </div>
+                        </div>
+                      );
+                    })}
+                </div>
+              </div>
+            )}
+
+            {tab === 'credits' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {invoices.filter((i) => i.total > i.paid).map((inv) => {
                   const due = inv.total - inv.paid;
                   return (
-                    <div key={inv.id} className="bg-white border border-[#E7E8EA] rounded-2xl p-4 md:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div>
-                        <div className="font-semibold text-[#191A1C]">{inv.customerName}</div>
-                        <div className="text-xs text-[#70747A] mt-0.5 tabular-nums">{inv.id} · Paid {formatINR(inv.paid)} of {formatINR(inv.total)}</div>
+                    <div key={inv.id} className="bg-white border border-[#EAECEF] rounded-3xl p-5 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="font-semibold text-[#111111]">{inv.customerName}</div>
+                          <div className="text-xs text-[#6B7280] tabular-nums">{inv.id}</div>
+                        </div>
+                        <span className="px-3 py-1 rounded-full bg-[#FFF7ED] text-[#D97706] text-xs font-semibold tabular-nums">
+                          {formatINR(due)} due
+                        </span>
                       </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <StatusBadge label={`${formatINR(due)} due`} tone="warning" />
+                      <div className="flex gap-2">
                         <button
-                          onClick={() => handleRecordPayment(inv.id, due)}
-                          className="min-h-[40px] px-3.5 rounded-lg bg-[#2874C8] text-white text-xs font-medium"
+                          onClick={() => handleMarkPaid(inv.id)}
+                          className="flex-1 h-10 rounded-full bg-[#111111] text-white text-xs font-medium"
                         >
                           Mark paid
                         </button>
                         <a
-                          href={getWaLink(inv.customerPhone, `Namaste ${inv.customerName}, gentle reminder from Sattika regarding pending balance of ${formatINR(due)} for invoice ${inv.id}. UPI: ${upiId}`)}
+                          href={getWaLink(inv.customerPhone, `Namaste ${inv.customerName}, gentle reminder from Sattika for pending balance ${formatINR(due)} on ${inv.id}. UPI: ${upiId}`)}
                           target="_blank"
                           rel="noreferrer"
-                          className="min-h-[40px] px-3 rounded-lg border border-[#E7E8EA] text-[#191A1C] text-xs font-medium inline-flex items-center gap-1.5"
+                          className="flex-1 h-10 rounded-full bg-[#F5F6F8] text-[#111111] text-xs font-medium flex items-center justify-center gap-1.5"
                         >
-                          <MessageCircle className="w-3.5 h-3.5 text-[#268B68]" />
-                          {t.whatsappReminder}
+                          <MessageCircle className="w-3.5 h-3.5 text-[#10B981]" />
+                          {t.reminder}
                         </a>
                       </div>
                     </div>
                   );
-                })
-              )}
-            </div>
-          )}
-
-          {tab === 'tasks' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {invoices.map((inv) => (
-                <div key={inv.id} className="bg-white border border-[#E7E8EA] rounded-2xl p-4 space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="font-semibold text-[#191A1C]">{inv.customerName}</div>
-                      <div className="text-xs text-[#70747A] tabular-nums">{inv.id} · {inv.items[0]?.name}</div>
-                    </div>
-                    <StatusBadge label={inv.status} tone={inv.status === 'Delivered' ? 'success' : 'info'} />
+                })}
+                {invoices.filter((i) => i.total > i.paid).length === 0 && (
+                  <div className="col-span-full bg-[#F5F6F8] rounded-3xl p-8 text-center text-sm text-[#6B7280]">
+                    No pending credit balances.
                   </div>
-                  <div>
-                    <label className="block text-xs text-[#70747A] mb-1">Update garment stage</label>
+                )}
+              </div>
+            )}
+
+            {tab === 'tasks' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {invoices.map((inv) => (
+                  <div key={inv.id} className="bg-white border border-[#EAECEF] rounded-3xl p-5 space-y-3">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <div className="font-semibold text-[#111111]">{inv.customerName}</div>
+                        <div className="text-xs text-[#6B7280] tabular-nums">{inv.id} · {inv.items[0]?.name}</div>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-full bg-[#EEF0FF] text-[#4F46E5] text-[11px] font-medium">{inv.status}</span>
+                    </div>
                     <select
                       value={inv.status}
                       onChange={(e) => handleStatusChange(inv.id, e.target.value)}
-                      className="w-full min-h-[42px] px-3 rounded-lg border border-[#E7E8EA] bg-white text-sm text-[#191A1C]"
+                      className="w-full h-11 px-3 rounded-xl bg-[#F5F6F8] text-sm text-[#111111] border-0"
                     >
                       {TASK_STAGES.map((s) => (
                         <option key={s} value={s}>{s}</option>
                       ))}
                     </select>
                   </div>
-                  {inv.status === 'Ready for Trial' && (
-                    <a
-                      href={getWaLink(inv.customerPhone, `Namaste ${inv.customerName}, your Sattika order (${inv.id}) is ready for trial/pickup!`)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="w-full min-h-[40px] rounded-lg bg-[#EAF5F0] text-[#268B68] text-xs font-medium flex items-center justify-center gap-1.5"
-                    >
-                      <MessageCircle className="w-4 h-4" />
-                      Notify ready for trial
-                    </a>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-
-          {tab === 'customers' && (
-            <div className="space-y-4">
-              <div className="flex justify-end">
-                <button
-                  onClick={() => setShowAddCustomer(true)}
-                  className="min-h-[44px] px-4 rounded-xl bg-[#2874C8] text-white text-sm font-medium inline-flex items-center gap-2"
-                >
-                  <Plus className="w-4 h-4" />
-                  {t.addCustomer}
-                </button>
+                ))}
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {customers.map((c) => (
-                  <div key={c.id} className="bg-white border border-[#E7E8EA] rounded-2xl p-4 md:p-5 space-y-3">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <div className="font-semibold text-[#191A1C]">{c.name}</div>
-                        <div className="text-xs text-[#70747A] tabular-nums">{c.phone} · {c.city}</div>
+            )}
+
+            {tab === 'customers' && (
+              <div className="space-y-4">
+                <div className="flex justify-end">
+                  <button
+                    onClick={() => setShowAddCustomer(true)}
+                    className="h-10 px-4 rounded-full bg-[#111111] text-white text-xs font-medium inline-flex items-center gap-1.5"
+                  >
+                    <Plus className="w-4 h-4" />
+                    {t.addCustomer}
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  {customers.map((c) => (
+                    <div key={c.id} className="bg-white border border-[#EAECEF] rounded-3xl p-5 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="font-semibold text-[#111111]">{c.name}</div>
+                          <div className="text-xs text-[#6B7280] tabular-nums">{c.phone} · {c.city}</div>
+                        </div>
+                        <span className="px-2.5 py-1 rounded-full bg-[#F5F6F8] text-xs font-medium text-[#374151]">{c.type}</span>
                       </div>
-                      <StatusBadge label={c.type} tone="neutral" />
+                      <div className="grid grid-cols-3 gap-2">
+                        <div className="bg-[#F5F6F8] rounded-xl p-2.5">
+                          <div className="text-[10px] text-[#6B7280]">Bust</div>
+                          <div className="text-sm font-semibold tabular-nums">{c.measurements.bust || '-'} {c.measurements.unit}</div>
+                        </div>
+                        <div className="bg-[#F5F6F8] rounded-xl p-2.5">
+                          <div className="text-[10px] text-[#6B7280]">Waist</div>
+                          <div className="text-sm font-semibold tabular-nums">{c.measurements.waist || '-'} {c.measurements.unit}</div>
+                        </div>
+                        <div className="bg-[#F5F6F8] rounded-xl p-2.5">
+                          <div className="text-[10px] text-[#6B7280]">Lehenga</div>
+                          <div className="text-sm font-semibold tabular-nums">{c.measurements.lehengaLength || '-'} {c.measurements.unit}</div>
+                        </div>
+                      </div>
                     </div>
-                    <div className="pt-2 border-t border-[#E7E8EA] grid grid-cols-3 gap-2 text-xs">
-                      <div><span className="text-[#70747A]">Bust:</span> <span className="font-medium tabular-nums">{c.measurements.bust || '-'} {c.measurements.unit}</span></div>
-                      <div><span className="text-[#70747A]">Waist:</span> <span className="font-medium tabular-nums">{c.measurements.waist || '-'} {c.measurements.unit}</span></div>
-                      <div><span className="text-[#70747A]">Lehenga:</span> <span className="font-medium tabular-nums">{c.measurements.lehengaLength || '-'} {c.measurements.unit}</span></div>
-                    </div>
-                    <div className="text-[11px] text-[#969BA1]">Measured: {c.measurements.updatedAt}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {tab === 'products' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {products.map((p) => (
-                <div key={p.id} className="bg-white border border-[#E7E8EA] rounded-2xl p-4 md:p-5 flex items-center justify-between">
-                  <div>
-                    <div className="font-medium text-[#191A1C]">{p.name}</div>
-                    <div className="mt-1">
-                      <StatusBadge label={p.type === 'fixed' ? 'Fixed price' : 'Custom / Variable'} tone={p.type === 'fixed' ? 'success' : 'info'} />
-                    </div>
-                  </div>
-                  <div className="text-sm font-semibold text-[#191A1C] tabular-nums">{formatINR(p.price)}</div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
-
-          {tab === 'expenses' && (
-            <div className="space-y-4">
-              <div className="flex justify-end">
-                <button
-                  onClick={() => setShowAddExpense(true)}
-                  className="min-h-[44px] px-4 rounded-xl bg-[#2874C8] text-white text-sm font-medium inline-flex items-center gap-2"
-                >
-                  <Plus className="w-4 h-4" />
-                  {t.addExpense}
-                </button>
               </div>
-              <div className="bg-white border border-[#E7E8EA] rounded-2xl divide-y divide-[#E7E8EA]">
-                {expenses.map((e) => (
-                  <div key={e.id} className="p-4 flex items-center justify-between">
+            )}
+
+            {tab === 'products' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {products.map((p) => (
+                  <div key={p.id} className="bg-white border border-[#EAECEF] rounded-2xl p-4 flex items-center justify-between">
                     <div>
-                      <div className="text-sm font-medium text-[#191A1C]">{e.title}</div>
-                      <div className="text-xs text-[#70747A] tabular-nums">{e.date} · Logged by {e.by}</div>
+                      <div className="text-sm font-semibold text-[#111111]">{p.name}</div>
+                      <div className="text-xs text-[#6B7280] mt-0.5 capitalize">{p.type} pricing</div>
                     </div>
-                    <div className="text-sm font-semibold text-[#C64E4E] tabular-nums">-{formatINR(e.amount)}</div>
+                    <div className="text-sm font-semibold text-[#111111] tabular-nums">{formatINR(p.price)}</div>
                   </div>
                 ))}
               </div>
-            </div>
-          )}
+            )}
 
-          {tab === 'settings' && isAdmin && (
-            <div className="max-w-xl space-y-4">
-              <div className="bg-white border border-[#E7E8EA] rounded-2xl p-5 space-y-4">
-                <h2 className="text-base font-semibold text-[#191A1C]">Store & payment settings</h2>
-                <div>
-                  <label className="block text-xs font-medium text-[#70747A] mb-1.5">Business UPI ID</label>
-                  <input
-                    value={upiId}
-                    onChange={(e) => setUpiId(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E7E8EA] text-sm"
-                  />
+            {tab === 'expenses' && (
+              <div className="space-y-4">
+                <div className="flex justify-end">
+                  <button
+                    onClick={() => setShowAddExpense(true)}
+                    className="h-10 px-4 rounded-full bg-[#111111] text-white text-xs font-medium inline-flex items-center gap-1.5"
+                  >
+                    <Plus className="w-4 h-4" />
+                    {t.addExpense}
+                  </button>
                 </div>
-                <label className="flex items-center justify-between py-2 cursor-pointer">
+                <div className="space-y-2.5">
+                  {expenses.map((e) => (
+                    <div key={e.id} className="bg-white border border-[#EAECEF] rounded-2xl p-4 flex items-center justify-between">
+                      <div>
+                        <div className="text-sm font-medium text-[#111111]">{e.title}</div>
+                        <div className="text-xs text-[#6B7280] tabular-nums">{e.date} · {e.by}</div>
+                      </div>
+                      <div className="text-sm font-semibold text-[#111111] tabular-nums">-{formatINR(e.amount)}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {tab === 'settings' && isAdmin && (
+              <div className="max-w-lg space-y-4">
+                <div className="bg-white border border-[#EAECEF] rounded-3xl p-5 space-y-4">
+                  <div className="font-semibold text-[#111111]">Store & payments</div>
                   <div>
-                    <div className="text-sm font-medium text-[#191A1C]">Enable GST (5% default)</div>
-                    <div className="text-xs text-[#70747A]">Currently optional for future billing needs</div>
+                    <label className="block text-xs text-[#6B7280] mb-1.5">Business UPI ID</label>
+                    <input value={upiId} onChange={(e) => setUpiId(e.target.value)} className="w-full h-11 px-3.5 rounded-xl bg-[#F5F6F8] text-sm" />
                   </div>
-                  <input type="checkbox" checked={gstEnabled} onChange={(e) => setGstEnabled(e.target.checked)} className="w-5 h-5 accent-[#2874C8]" />
-                </label>
-              </div>
-              <div className="bg-white border border-[#E7E8EA] rounded-2xl p-5 space-y-3">
-                <div className="flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-[#2874C8]" />
-                  <h2 className="text-base font-semibold text-[#191A1C]">Employee permissions</h2>
+                  <label className="flex items-center justify-between cursor-pointer">
+                    <span className="text-sm text-[#111111]">Enable GST (5%)</span>
+                    <input type="checkbox" checked={gstEnabled} onChange={(e) => setGstEnabled(e.target.checked)} className="w-5 h-5 accent-[#111111]" />
+                  </label>
+                  <label className="flex items-center justify-between cursor-pointer">
+                    <span className="text-sm text-[#111111]">Allow staff to view sales totals</span>
+                    <input type="checkbox" checked={empCanSeeTotals} onChange={(e) => setEmpCanSeeTotals(e.target.checked)} className="w-5 h-5 accent-[#111111]" />
+                  </label>
                 </div>
-                <label className="flex items-center justify-between py-2 cursor-pointer">
-                  <span className="text-sm text-[#191A1C]">Allow viewing total sales & credit stats</span>
-                  <input
-                    type="checkbox"
-                    checked={empPermissions.canSeeTotals}
-                    onChange={(e) => setEmpPermissions({ ...empPermissions, canSeeTotals: e.target.checked })}
-                    className="w-5 h-5 accent-[#2874C8]"
-                  />
-                </label>
               </div>
-            </div>
-          )}
-        </main>
+            )}
+          </main>
+        </div>
       </div>
 
-      {/* Mobile Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-[#E7E8EA] px-2 py-1.5 flex items-center justify-around z-30 pb-[calc(0.375rem+env(safe-area-inset-bottom))]">
-        {[
-          { id: 'dashboard', label: t.dashboard, icon: LayoutDashboard },
-          { id: 'invoices', label: t.invoices, icon: FileText },
-          { id: 'credits', label: t.credits, icon: CreditCard },
-          { id: 'tasks', label: t.tasks, icon: CheckSquare },
-          { id: 'more', label: t.more, icon: MoreHorizontal }
-        ].map((item) => {
-          const Icon = item.icon;
-          const active = item.id === 'more' ? moreOpen : tab === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => (item.id === 'more' ? setMoreOpen(!moreOpen) : (setTab(item.id), setMoreOpen(false)))}
-              className={`flex flex-col items-center gap-1 px-3 py-1 rounded-lg min-w-[56px] ${active ? 'text-[#2874C8]' : 'text-[#70747A]'}`}
-            >
-              <Icon className="w-5 h-5" />
-              <span className="text-[11px] font-medium">{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* Mobile More Sheet */}
-      {moreOpen && (
-        <div className="md:hidden fixed inset-0 bg-black/25 z-40 flex items-end" onClick={() => setMoreOpen(false)}>
-          <div className="w-full bg-white rounded-t-2xl p-4 space-y-2 pb-8" onClick={(e) => e.stopPropagation()}>
-            <button onClick={() => { setTab('customers'); setMoreOpen(false); }} className="w-full text-left px-4 py-3 rounded-xl hover:bg-[#F8F8F8] text-sm font-medium">{t.customers}</button>
-            <button onClick={() => { setTab('products'); setMoreOpen(false); }} className="w-full text-left px-4 py-3 rounded-xl hover:bg-[#F8F8F8] text-sm font-medium">{t.products}</button>
-            <button onClick={() => { setTab('expenses'); setMoreOpen(false); }} className="w-full text-left px-4 py-3 rounded-xl hover:bg-[#F8F8F8] text-sm font-medium">{t.expenses}</button>
-            {isAdmin && <button onClick={() => { setTab('settings'); setMoreOpen(false); }} className="w-full text-left px-4 py-3 rounded-xl hover:bg-[#F8F8F8] text-sm font-medium">{t.settings}</button>}
-            <button onClick={() => setRole(null)} className="w-full text-left px-4 py-3 rounded-xl text-[#C64E4E] text-sm font-medium">{t.logout}</button>
-          </div>
+      {/* Floating Bottom Pill Navigation on Mobile (inspired by screenshot 2) */}
+      <nav className="md:hidden fixed bottom-4 left-4 right-4 z-30 flex justify-center pointer-events-none">
+        <div className="pointer-events-auto bg-white/95 backdrop-blur border border-[#EAECEF] shadow-lg rounded-full p-1.5 flex items-center gap-1">
+          {[
+            { id: 'home', label: t.home, icon: Home },
+            { id: 'invoices', label: t.invoices, icon: FileText },
+            { id: 'customers', label: t.customers, icon: Users },
+            { id: 'tasks', label: t.tasks, icon: CheckSquare }
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setTab(item.id)}
+                className={`h-10 px-3.5 rounded-full flex items-center gap-1.5 text-xs font-medium transition ${
+                  active ? 'bg-[#111111] text-white' : 'text-[#6B7280]'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                {active && <span>{item.label}</span>}
+              </button>
+            );
+          })}
         </div>
-      )}
+      </nav>
 
       {/* Full-Screen Create Invoice */}
       {showCreateInvoice && (
-        <div className="fixed inset-0 bg-[#F5F6F7] z-50 flex flex-col overflow-y-auto">
-          <div className="bg-white border-b border-[#E7E8EA] px-4 md:px-6 h-16 flex items-center justify-between sticky top-0">
-            <button onClick={() => setShowCreateInvoice(false)} className="flex items-center gap-2 text-sm font-medium text-[#191A1C]">
+        <div className="fixed inset-0 bg-[#F2F3F5] z-50 flex flex-col overflow-y-auto">
+          <div className="bg-white border-b border-[#EAECEF] px-4 md:px-6 h-16 flex items-center justify-between sticky top-0">
+            <button onClick={() => setShowCreateInvoice(false)} className="inline-flex items-center gap-1.5 text-sm font-medium text-[#111111]">
               <ArrowLeft className="w-4 h-4" />
               {t.back}
             </button>
-            <span className="font-semibold text-[#191A1C]">{t.createInvoice}</span>
-            <button onClick={handleSaveInvoice} className="min-h-[38px] px-4 rounded-lg bg-[#2874C8] text-white text-sm font-medium">
+            <span className="font-semibold text-[#111111]">{t.createInvoice}</span>
+            <button onClick={handleSaveInvoice} className="h-9 px-4 rounded-full bg-[#111111] text-white text-xs font-medium">
               {t.save}
             </button>
           </div>
-          <div className="p-4 md:p-6 max-w-3xl w-full mx-auto space-y-5">
-            <div className="bg-white border border-[#E7E8EA] rounded-2xl p-5 space-y-3">
-              <h3 className="text-sm font-semibold text-[#191A1C]">1. Select customer</h3>
-              <select
-                value={invCustomerId}
-                onChange={(e) => setInvCustomerId(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-lg border border-[#E7E8EA] text-sm bg-white"
-              >
-                {customers.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name} — {c.phone}</option>
-                ))}
+          <div className="p-4 md:p-6 max-w-2xl w-full mx-auto space-y-4">
+            <div className="bg-white border border-[#EAECEF] rounded-3xl p-5 space-y-3">
+              <div className="text-xs font-semibold text-[#6B7280]">1. Customer</div>
+              <select value={invCustomerId} onChange={(e) => setInvCustomerId(e.target.value)} className="w-full h-11 px-3 rounded-xl bg-[#F5F6F8] text-sm">
+                {customers.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.phone})</option>)}
               </select>
             </div>
-
-            <div className="bg-white border border-[#E7E8EA] rounded-2xl p-5 space-y-3">
+            <div className="bg-white border border-[#EAECEF] rounded-3xl p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-[#191A1C]">2. Line items</h3>
-                <button
-                  onClick={() => setInvItems([...invItems, { name: 'Custom handwork', qty: 1, price: 0 }])}
-                  className="text-xs font-medium text-[#2874C8]"
-                >
-                  + Add item
-                </button>
+                <span className="text-xs font-semibold text-[#6B7280]">2. Items & handwork</span>
+                <button onClick={() => setInvItems([...invItems, { name: 'Custom handwork', qty: 1, price: 0 }])} className="text-xs font-medium text-[#111111]">+ Add row</button>
               </div>
               {invItems.map((item, idx) => (
-                <div key={idx} className="grid grid-cols-12 gap-2 items-center">
-                  <input
-                    value={item.name}
-                    onChange={(e) => {
-                      const next = [...invItems];
-                      next[idx].name = e.target.value;
-                      setInvItems(next);
-                    }}
-                    placeholder="Item / handwork"
-                    className="col-span-6 min-h-[42px] px-3 rounded-lg border border-[#E7E8EA] text-sm"
-                  />
-                  <input
-                    type="number"
-                    value={item.qty}
-                    onChange={(e) => {
-                      const next = [...invItems];
-                      next[idx].qty = e.target.value;
-                      setInvItems(next);
-                    }}
-                    className="col-span-2 min-h-[42px] px-2 rounded-lg border border-[#E7E8EA] text-sm tabular-nums"
-                  />
-                  <input
-                    type="number"
-                    value={item.price}
-                    onChange={(e) => {
-                      const next = [...invItems];
-                      next[idx].price = e.target.value;
-                      setInvItems(next);
-                    }}
-                    placeholder="₹"
-                    className="col-span-4 min-h-[42px] px-3 rounded-lg border border-[#E7E8EA] text-sm tabular-nums"
-                  />
+                <div key={idx} className="grid grid-cols-12 gap-2">
+                  <input value={item.name} onChange={(e) => { const n = [...invItems]; n[idx].name = e.target.value; setInvItems(n); }} className="col-span-6 h-11 px-3 rounded-xl bg-[#F5F6F8] text-sm" placeholder="Item" />
+                  <input type="number" value={item.qty} onChange={(e) => { const n = [...invItems]; n[idx].qty = e.target.value; setInvItems(n); }} className="col-span-2 h-11 px-2 rounded-xl bg-[#F5F6F8] text-sm tabular-nums" />
+                  <input type="number" value={item.price} onChange={(e) => { const n = [...invItems]; n[idx].price = e.target.value; setInvItems(n); }} className="col-span-4 h-11 px-3 rounded-xl bg-[#F5F6F8] text-sm tabular-nums" placeholder="₹" />
                 </div>
               ))}
             </div>
-
-            <div className="bg-white border border-[#E7E8EA] rounded-2xl p-5 space-y-4">
-              <h3 className="text-sm font-semibold text-[#191A1C]">3. Payment & UPI QR</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs text-[#70747A] mb-1">Amount received / Advance (₹)</label>
-                  <input
-                    type="number"
-                    value={invPaid}
-                    onChange={(e) => setInvPaid(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E7E8EA] text-sm tabular-nums"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs text-[#70747A] mb-1">Payment mode</label>
-                  <select
-                    value={invMode}
-                    onChange={(e) => setInvMode(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E7E8EA] text-sm bg-white"
-                  >
-                    <option value="UPI">UPI</option>
-                    <option value="Cash">Cash</option>
-                    <option value="UPI + Cash">UPI + Cash</option>
-                  </select>
-                </div>
+            <div className="bg-white border border-[#EAECEF] rounded-3xl p-5 space-y-4">
+              <div className="text-xs font-semibold text-[#6B7280]">3. Payment & UPI</div>
+              <div className="grid grid-cols-2 gap-3">
+                <input type="number" value={invPaid} onChange={(e) => setInvPaid(e.target.value)} placeholder="Advance (₹)" className="h-11 px-3 rounded-xl bg-[#F5F6F8] text-sm tabular-nums" />
+                <select value={invMode} onChange={(e) => setInvMode(e.target.value)} className="h-11 px-3 rounded-xl bg-[#F5F6F8] text-sm">
+                  <option value="UPI">UPI</option>
+                  <option value="Cash">Cash</option>
+                  <option value="UPI + Cash">UPI + Cash</option>
+                </select>
               </div>
-              <div className="p-4 rounded-xl bg-[#F8F8F8] border border-[#E7E8EA] flex items-center justify-between">
+              <div className="bg-[#F5F6F8] rounded-2xl p-4 flex items-center justify-between">
                 <div>
-                  <div className="text-xs text-[#70747A]">Total bill {gstEnabled ? '(incl. 5% GST)' : '(Non-GST)'}</div>
-                  <div className="text-xl font-semibold text-[#191A1C] tabular-nums">{formatINR(invTotal)}</div>
-                  <div className="text-xs text-[#C8873E] tabular-nums">Balance due: {formatINR(invDue)}</div>
+                  <div className="text-xs text-[#6B7280]">Total {gstEnabled ? '(incl. GST)' : '(Non-GST)'}</div>
+                  <div className="text-xl font-semibold text-[#111111] tabular-nums">{formatINR(invTotal)}</div>
+                  <div className="text-xs text-[#D97706] tabular-nums">Due: {formatINR(invDue)}</div>
                 </div>
-                <div className="text-center">
-                  <div className="w-16 h-16 rounded-lg bg-white border border-[#E7E8EA] flex items-center justify-center">
-                    <QrCode className="w-10 h-10 text-[#191A1C]" />
-                  </div>
-                  <div className="text-[10px] text-[#70747A] mt-1">{upiId}</div>
+                <div className="w-14 h-14 bg-white rounded-xl border border-[#EAECEF] flex items-center justify-center">
+                  <QrCode className="w-8 h-8 text-[#111111]" />
                 </div>
               </div>
             </div>
@@ -982,65 +1100,82 @@ export default function App() {
         </div>
       )}
 
-      {/* 2-Step Add Customer Modal */}
+      {/* 2-Step Add Customer Modal with Reverted Body Measurement Silhouette */}
       {showAddCustomer && (
         <div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-white rounded-2xl border border-[#E7E8EA] max-h-[90vh] overflow-y-auto">
-            <div className="p-4 border-b border-[#E7E8EA] flex items-center justify-between sticky top-0 bg-white">
-              <div className="font-semibold text-[#191A1C]">
+          <div className="w-full max-w-2xl bg-white rounded-3xl max-h-[92vh] overflow-y-auto">
+            <div className="px-5 py-4 border-b border-[#EAECEF] flex items-center justify-between sticky top-0 bg-white">
+              <div className="font-semibold text-[#111111]">
                 {custStep === 1 ? 'Step 1: Customer details' : 'Step 2: Body measurements'}
               </div>
-              <button onClick={() => setShowAddCustomer(false)} className="p-1"><X className="w-5 h-5 text-[#70747A]" /></button>
+              <button onClick={() => setShowAddCustomer(false)}><X className="w-5 h-5 text-[#6B7280]" /></button>
             </div>
-            <div className="p-5 space-y-4">
+            <div className="p-5">
               {custStep === 1 ? (
-                <>
-                  <input value={newCust.name} onChange={(e) => setNewCust({ ...newCust, name: e.target.value })} placeholder="Full name *" className="w-full min-h-[44px] px-3 rounded-lg border border-[#E7E8EA] text-sm" />
+                <div className="space-y-3">
+                  <input value={newCust.name} onChange={(e) => setNewCust({ ...newCust, name: e.target.value })} placeholder="Full name *" className="w-full h-11 px-3.5 rounded-xl bg-[#F5F6F8] text-sm" />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input value={newCust.phone} onChange={(e) => setNewCust({ ...newCust, phone: e.target.value })} placeholder="WhatsApp phone *" className="w-full min-h-[44px] px-3 rounded-lg border border-[#E7E8EA] text-sm" />
-                    <input value={newCust.city} onChange={(e) => setNewCust({ ...newCust, city: e.target.value })} placeholder="City" className="w-full min-h-[44px] px-3 rounded-lg border border-[#E7E8EA] text-sm" />
+                    <input value={newCust.phone} onChange={(e) => setNewCust({ ...newCust, phone: e.target.value })} placeholder="WhatsApp phone *" className="w-full h-11 px-3.5 rounded-xl bg-[#F5F6F8] text-sm" />
+                    <input value={newCust.city} onChange={(e) => setNewCust({ ...newCust, city: e.target.value })} placeholder="City" className="w-full h-11 px-3.5 rounded-xl bg-[#F5F6F8] text-sm" />
                   </div>
-                  <select value={newCust.type} onChange={(e) => setNewCust({ ...newCust, type: e.target.value })} className="w-full min-h-[44px] px-3 rounded-lg border border-[#E7E8EA] text-sm bg-white">
+                  <select value={newCust.type} onChange={(e) => setNewCust({ ...newCust, type: e.target.value })} className="w-full h-11 px-3.5 rounded-xl bg-[#F5F6F8] text-sm">
                     <option value="Regular">Regular</option>
                     <option value="Bridal">Bridal</option>
                     <option value="VIP">VIP</option>
                   </select>
-                  <textarea value={newCust.notes} onChange={(e) => setNewCust({ ...newCust, notes: e.target.value })} placeholder="Fit & design notes..." rows={2} className="w-full p-3 rounded-lg border border-[#E7E8EA] text-sm" />
-                  <button onClick={() => setCustStep(2)} className="w-full min-h-[44px] bg-[#2874C8] text-white rounded-xl text-sm font-medium">{t.nextStep}</button>
-                </>
+                  <textarea value={newCust.notes} onChange={(e) => setNewCust({ ...newCust, notes: e.target.value })} placeholder="Fit notes..." rows={2} className="w-full p-3.5 rounded-xl bg-[#F5F6F8] text-sm" />
+                  <button onClick={() => setCustStep(2)} className="w-full h-11 rounded-full bg-[#111111] text-white text-sm font-medium mt-2">
+                    {t.nextMeasurements}
+                  </button>
+                </div>
               ) : (
-                <>
-                  <div className="flex items-center justify-between">
-                    <div className="flex gap-2">
-                      <button onClick={() => setActiveZone('upper')} className={`px-3 py-1.5 rounded-lg text-xs font-medium ${activeZone === 'upper' ? 'bg-[#EAF2FB] text-[#2874C8]' : 'bg-[#F0F1F2] text-[#70747A]'}`}>Blouse / Upper</button>
-                      <button onClick={() => setActiveZone('bottom')} className={`px-3 py-1.5 rounded-lg text-xs font-medium ${activeZone === 'bottom' ? 'bg-[#EAF2FB] text-[#2874C8]' : 'bg-[#F0F1F2] text-[#70747A]'}`}>Lehenga / Bottom</button>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <BodySilhouette activeZone={activeZone} setActiveZone={setActiveZone} />
+                  <div className="space-y-3 flex flex-col justify-between">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-semibold text-[#111111] capitalize">{activeZone} sizes</span>
+                        <button
+                          type="button"
+                          onClick={() => setNewCust({ ...newCust, unit: newCust.unit === 'in' ? 'cm' : 'in' })}
+                          className="px-3 py-1 rounded-full bg-[#F5F6F8] text-xs font-medium"
+                        >
+                          {newCust.unit}
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {activeZone === 'upper' && (
+                          <>
+                            <input value={newCust.blouseLength} onChange={(e) => setNewCust({ ...newCust, blouseLength: e.target.value })} placeholder={`Blouse length (${newCust.unit})`} className="h-11 px-3 rounded-xl bg-[#F5F6F8] text-sm tabular-nums" />
+                            <input value={newCust.bust} onChange={(e) => setNewCust({ ...newCust, bust: e.target.value })} placeholder={`Bust (${newCust.unit})`} className="h-11 px-3 rounded-xl bg-[#F5F6F8] text-sm tabular-nums" />
+                            <input value={newCust.waist} onChange={(e) => setNewCust({ ...newCust, waist: e.target.value })} placeholder={`Waist (${newCust.unit})`} className="h-11 px-3 rounded-xl bg-[#F5F6F8] text-sm tabular-nums" />
+                            <input value={newCust.shoulder} onChange={(e) => setNewCust({ ...newCust, shoulder: e.target.value })} placeholder={`Shoulder (${newCust.unit})`} className="h-11 px-3 rounded-xl bg-[#F5F6F8] text-sm tabular-nums" />
+                            <input value={newCust.frontNeck} onChange={(e) => setNewCust({ ...newCust, frontNeck: e.target.value })} placeholder={`Front neck (${newCust.unit})`} className="h-11 px-3 rounded-xl bg-[#F5F6F8] text-sm tabular-nums" />
+                            <input value={newCust.backNeck} onChange={(e) => setNewCust({ ...newCust, backNeck: e.target.value })} placeholder={`Back neck (${newCust.unit})`} className="h-11 px-3 rounded-xl bg-[#F5F6F8] text-sm tabular-nums" />
+                          </>
+                        )}
+                        {activeZone === 'arms' && (
+                          <>
+                            <input value={newCust.armhole} onChange={(e) => setNewCust({ ...newCust, armhole: e.target.value })} placeholder={`Armhole (${newCust.unit})`} className="col-span-2 h-11 px-3 rounded-xl bg-[#F5F6F8] text-sm tabular-nums" />
+                            <input value={newCust.sleeveLength} onChange={(e) => setNewCust({ ...newCust, sleeveLength: e.target.value })} placeholder={`Sleeve length (${newCust.unit})`} className="h-11 px-3 rounded-xl bg-[#F5F6F8] text-sm tabular-nums" />
+                            <input value={newCust.sleeveRound} onChange={(e) => setNewCust({ ...newCust, sleeveRound: e.target.value })} placeholder={`Sleeve round (${newCust.unit})`} className="h-11 px-3 rounded-xl bg-[#F5F6F8] text-sm tabular-nums" />
+                          </>
+                        )}
+                        {activeZone === 'bottom' && (
+                          <>
+                            <input value={newCust.lehengaLength} onChange={(e) => setNewCust({ ...newCust, lehengaLength: e.target.value })} placeholder={`Lehenga length (${newCust.unit})`} className="col-span-2 h-11 px-3 rounded-xl bg-[#F5F6F8] text-sm tabular-nums" />
+                            <input value={newCust.lehengaWaist} onChange={(e) => setNewCust({ ...newCust, lehengaWaist: e.target.value })} placeholder={`Lehenga waist (${newCust.unit})`} className="h-11 px-3 rounded-xl bg-[#F5F6F8] text-sm tabular-nums" />
+                            <input value={newCust.hip} onChange={(e) => setNewCust({ ...newCust, hip: e.target.value })} placeholder={`Hip (${newCust.unit})`} className="h-11 px-3 rounded-xl bg-[#F5F6F8] text-sm tabular-nums" />
+                          </>
+                        )}
+                      </div>
                     </div>
-                    <button onClick={() => setNewCust({ ...newCust, unit: newCust.unit === 'in' ? 'cm' : 'in' })} className="px-2.5 py-1 rounded border border-[#E7E8EA] text-xs font-medium">
-                      Unit: {newCust.unit}
-                    </button>
+                    <div className="flex gap-2 pt-3">
+                      <button onClick={() => setCustStep(1)} className="flex-1 h-11 rounded-full bg-[#F5F6F8] text-[#111111] text-sm font-medium">{t.back}</button>
+                      <button onClick={handleSaveCustomer} className="flex-1 h-11 rounded-full bg-[#111111] text-white text-sm font-medium">{t.save}</button>
+                    </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    {activeZone === 'upper' ? (
-                      <>
-                        <input value={newCust.blouseLength} onChange={(e) => setNewCust({ ...newCust, blouseLength: e.target.value })} placeholder={`Blouse length (${newCust.unit})`} className="min-h-[42px] px-3 rounded-lg border border-[#E7E8EA] text-sm tabular-nums" />
-                        <input value={newCust.bust} onChange={(e) => setNewCust({ ...newCust, bust: e.target.value })} placeholder={`Bust (${newCust.unit})`} className="min-h-[42px] px-3 rounded-lg border border-[#E7E8EA] text-sm tabular-nums" />
-                        <input value={newCust.waist} onChange={(e) => setNewCust({ ...newCust, waist: e.target.value })} placeholder={`Waist (${newCust.unit})`} className="min-h-[42px] px-3 rounded-lg border border-[#E7E8EA] text-sm tabular-nums" />
-                        <input value={newCust.shoulder} onChange={(e) => setNewCust({ ...newCust, shoulder: e.target.value })} placeholder={`Shoulder (${newCust.unit})`} className="min-h-[42px] px-3 rounded-lg border border-[#E7E8EA] text-sm tabular-nums" />
-                        <input value={newCust.sleeveLength} onChange={(e) => setNewCust({ ...newCust, sleeveLength: e.target.value })} placeholder={`Sleeve length (${newCust.unit})`} className="col-span-2 min-h-[42px] px-3 rounded-lg border border-[#E7E8EA] text-sm tabular-nums" />
-                      </>
-                    ) : (
-                      <>
-                        <input value={newCust.lehengaLength} onChange={(e) => setNewCust({ ...newCust, lehengaLength: e.target.value })} placeholder={`Lehenga length (${newCust.unit})`} className="min-h-[42px] px-3 rounded-lg border border-[#E7E8EA] text-sm tabular-nums" />
-                        <input value={newCust.lehengaWaist} onChange={(e) => setNewCust({ ...newCust, lehengaWaist: e.target.value })} placeholder={`Lehenga waist (${newCust.unit})`} className="min-h-[42px] px-3 rounded-lg border border-[#E7E8EA] text-sm tabular-nums" />
-                        <input value={newCust.hip} onChange={(e) => setNewCust({ ...newCust, hip: e.target.value })} placeholder={`Hip (${newCust.unit})`} className="col-span-2 min-h-[42px] px-3 rounded-lg border border-[#E7E8EA] text-sm tabular-nums" />
-                      </>
-                    )}
-                  </div>
-                  <div className="flex gap-2">
-                    <button onClick={() => setCustStep(1)} className="flex-1 min-h-[44px] border border-[#E7E8EA] rounded-xl text-sm font-medium">{t.back}</button>
-                    <button onClick={handleSaveCustomer} className="flex-1 min-h-[44px] bg-[#2874C8] text-white rounded-xl text-sm font-medium">{t.save}</button>
-                  </div>
-                </>
+                </div>
               )}
             </div>
           </div>
@@ -1050,14 +1185,14 @@ export default function App() {
       {/* Add Expense Modal */}
       {showAddExpense && (
         <div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white rounded-2xl border border-[#E7E8EA] p-5 space-y-4">
+          <div className="w-full max-w-sm bg-white rounded-3xl p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="font-semibold text-[#191A1C]">{t.addExpense}</div>
-              <button onClick={() => setShowAddExpense(false)}><X className="w-5 h-5 text-[#70747A]" /></button>
+              <span className="font-semibold text-[#111111]">{t.addExpense}</span>
+              <button onClick={() => setShowAddExpense(false)}><X className="w-5 h-5 text-[#6B7280]" /></button>
             </div>
-            <input value={expTitle} onChange={(e) => setExpTitle(e.target.value)} placeholder="Expense description" className="w-full min-h-[44px] px-3 rounded-lg border border-[#E7E8EA] text-sm" />
-            <input type="number" value={expAmount} onChange={(e) => setExpAmount(e.target.value)} placeholder="Amount (₹)" className="w-full min-h-[44px] px-3 rounded-lg border border-[#E7E8EA] text-sm tabular-nums" />
-            <button onClick={handleAddExpense} className="w-full min-h-[44px] bg-[#2874C8] text-white rounded-xl text-sm font-medium">{t.save}</button>
+            <input value={expTitle} onChange={(e) => setExpTitle(e.target.value)} placeholder="Description" className="w-full h-11 px-3.5 rounded-xl bg-[#F5F6F8] text-sm" />
+            <input type="number" value={expAmount} onChange={(e) => setExpAmount(e.target.value)} placeholder="Amount (₹)" className="w-full h-11 px-3.5 rounded-xl bg-[#F5F6F8] text-sm tabular-nums" />
+            <button onClick={handleAddExpense} className="w-full h-11 rounded-full bg-[#111111] text-white text-sm font-medium">{t.save}</button>
           </div>
         </div>
       )}
